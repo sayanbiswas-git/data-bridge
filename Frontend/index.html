@@ -11,36 +11,66 @@
     <header class="topbar">
       <div>
         <h1>Data Bridge</h1>
-        <p class="subtitle">Clean & map messy CSV exports before importing into accounting or CRM tools</p>
+        <p class="subtitle">Clean, map & standardize CSV exports of any size for accounting or CRM tools</p>
       </div>
       <div class="controls-inline">
-        <label for="dateFormat">Target Date:</label>
+        <label for="delimiterSelect">Delimiter:</label>
+        <select id="delimiterSelect">
+          <option value="," selected>Comma (,)</option>
+          <option value=";">Semicolon (;)</option>
+          <option value="\t">Tab (TSV)</option>
+        </select>
+
+        <label for="dateFormat">Date:</label>
         <select id="dateFormat">
           <option value="%d/%m/%Y" selected>DD/MM/YYYY</option>
           <option value="%Y-%m-%d">YYYY-MM-DD</option>
           <option value="%m/%d/%Y">MM/DD/YYYY</option>
         </select>
+
         <button id="transformBtn" class="btn btn-primary" disabled>Transform CSV</button>
       </div>
     </header>
+
+    <section class="panel preset-bar">
+      <div class="preset-group">
+        <label for="presetSelect">Saved Preset:</label>
+        <select id="presetSelect">
+          <option value="">-- Choose a preset --</option>
+        </select>
+        <button type="button" id="applyPresetBtn" class="btn btn-secondary">Apply</button>
+        <button type="button" id="deletePresetBtn" class="btn btn-ghost">Delete</button>
+      </div>
+      <div class="preset-group">
+        <input type="text" id="presetNameInput" placeholder="Preset name (e.g., Shopify -> Tally)" />
+        <button type="button" id="savePresetBtn" class="btn btn-secondary">Save Preset</button>
+      </div>
+    </section>
 
     <main class="workspace-grid">
       <section class="panel">
         <h2>1. Input CSV</h2>
         <div id="dropzone" class="dropzone">
-          <p>Drop a <strong>.csv</strong> file here or pick one below</p>
-          <input type="file" id="csvFile" accept=".csv,text/csv" hidden />
+          <p>Drop a <strong>.csv</strong> or <strong>.tsv</strong> file here or pick one below</p>
+          <input type="file" id="csvFile" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden />
           <div class="dropzone-actions">
             <button type="button" id="browseBtn" class="btn btn-secondary">Choose File</button>
-            <button type="button" id="sampleBtn" class="btn btn-ghost">Load Sample CSV</button>
+            <button type="button" id="sampleBtn" class="btn btn-ghost">Load 8-Col Sample</button>
           </div>
         </div>
-        <textarea id="csvInput" rows="8" placeholder="Or paste CSV text directly here..."></textarea>
+        <textarea id="csvInput" rows="9" placeholder="Paste CSV/TSV text with any number of columns..."></textarea>
       </section>
 
       <section class="panel">
-        <h2>2. Column Mapping & Rules</h2>
-        <p class="hint">Map each source column to a target field, choose a rule, or leave target blank to skip.</p>
+        <div class="mapper-header">
+          <h2>2. Column Mapping & Rules <span id="colCountBadge" class="badge">0 cols</span></h2>
+          <div class="mapper-actions">
+            <button type="button" id="autoDetectBtn" class="btn btn-ghost btn-sm">Auto-Detect</button>
+            <button type="button" id="skipAllBtn" class="btn btn-ghost btn-sm">Skip All</button>
+          </div>
+        </div>
+        <input type="text" id="colFilterInput" class="filter-input" placeholder="Filter columns by name..." />
+        <p class="hint">Leave target blank to exclude a column from export.</p>
         <div id="mapperList" class="mapper-list">
           <p class="empty-state">Load or paste a CSV to configure column rules.</p>
         </div>
@@ -50,8 +80,12 @@
     <section class="panel output-panel">
       <div class="output-header">
         <h2>3. Cleaned Preview & Export</h2>
-        <button id="downloadBtn" class="btn btn-secondary" disabled>Download Clean CSV</button>
+        <div class="controls-inline">
+          <button id="downloadBtn" class="btn btn-secondary" disabled>Download Clean CSV</button>
+          <button id="downloadXlsxBtn" class="btn btn-primary" disabled>Download .XLSX</button>
+        </div>
       </div>
+      <div id="statsStrip" class="stats-strip hidden"></div>
       <div id="warningsBox" class="warnings-box hidden"></div>
       <div id="previewTableWrap" class="table-wrap">
         <p class="empty-state">Transformed rows will appear here.</p>
