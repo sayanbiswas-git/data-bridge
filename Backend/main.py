@@ -7,6 +7,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from pydantic import BaseModel
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 from transformer import transform_csv
 
@@ -14,10 +16,13 @@ app = FastAPI(title="Data Bridge API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["*"], 
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
 
 
 class TransformRequest(BaseModel):
@@ -99,3 +104,6 @@ def export_xlsx(payload: TransformRequest):
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": 'attachment; filename="cleaned_output.xlsx"'},
     )
+
+frontend_dir = Path(__file__).resolve().parent.parent / "Frontend"
+app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")

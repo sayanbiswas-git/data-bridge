@@ -1,5 +1,9 @@
-const API_URL = "http://127.0.0.1:8000/transform";
-const XLSX_URL = "http://127.0.0.1:8000/export-xlsx";
+const BACKEND_BASE =
+  window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
+    ? "http://127.0.0.1:8000"
+    : "https://your-backend-service.onrender.com";
+const API_URL = `${BACKEND_BASE}/transform`;
+const XLSX_URL = `${BACKEND_BASE}/export-xlsx`;
 const PRESETS_KEY = "databridge_presets_v1";
 
 const SAMPLE_CSV = `customer_name,order_date,phone_no,total_paid,qty,state_code,payment_method,internal_debug_tag
