@@ -196,14 +196,22 @@ function handleCsvTextChange(text, forceAutoDetect = false) {
 
 function loadPresets() {
   try {
-    return JSON.parse(localStorage.getItem(PRESETS_KEY) || "{}");
+    const raw = localStorage.getItem(PRESETS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
   } catch {
     return {};
   }
 }
 
 function savePresetsStore(store) {
-  localStorage.setItem(PRESETS_KEY, JSON.stringify(store));
+  try {
+    localStorage.setItem(PRESETS_KEY, JSON.stringify(store));
+  } catch (err) {
+    warningsBox.classList.remove("hidden");
+    warningsBox.innerHTML = `<strong>Storage Error:</strong> Could not save preset (${err.message}).`;
+  }
 }
 
 function refreshPresetDropdown(selectedName = "") {
@@ -217,6 +225,37 @@ function refreshPresetDropdown(selectedName = "") {
           `<option value="${n.replace(/"/g, "&quot;")}" ${n === selectedName ? "selected" : ""}>${n}</option>`
       )
       .join("");
+}
+
+function applyPresetByName(name) {
+  if (!name) return;
+  const store = loadPresets();
+  const preset = store[name];
+  if (!preset) return;
+
+  if (preset.delimiter) delimiterSelect.value = preset.delimiter;
+  if (preset.date_format) dateFormatSelect.value = preset.date_format;
+
+  if (typeof preset.csv_text === "string" && preset.csv_text.trim()) {
+    csvInput.value = preset.csv_text;
+  }
+
+  const savedRules = JSON.parse(JSON.stringify(preset.rules || {}));
+  const activeHeaders = extractHeaders(csvInput.value);
+
+  if (activeHeaders.length) {
+    const nextMap = {};
+    activeHeaders.forEach((col) => {
+      nextMap[col] = savedRules[col]
+        ? { ...savedRules[col] }
+        : { target: toTitleLabel(col), rule: guessRule(col) };
+    });
+    currentRulesMap = nextMap;
+  } else {
+    currentRulesMap = savedRules;
+  }
+
+  renderMapperList();
 }
 
 function renderStats(stats) {
@@ -389,33 +428,28 @@ skipAllBtn.addEventListener("click", () => {
 savePresetBtn.addEventListener("click", () => {
   const name = (presetNameInput.value || "").trim();
   if (!name) return;
+
   const store = loadPresets();
   store[name] = {
     date_format: dateFormatSelect.value,
     delimiter: delimiterSelect.value,
+    csv_text: csvInput.value,
     rules: JSON.parse(JSON.stringify(currentRulesMap)),
   };
+
   savePresetsStore(store);
   refreshPresetDropdown(name);
   presetNameInput.value = "";
 });
 
 applyPresetBtn.addEventListener("click", () => {
-  const name = presetSelect.value;
-  if (!name) return;
-  const store = loadPresets();
-  const preset = store[name];
-  if (!preset) return;
+  applyPresetByName(presetSelect.value);
+});
 
-  if (preset.date_format) dateFormatSelect.value = preset.date_format;
-  if (preset.delimiter) delimiterSelect.value = preset.delimiter;
-
-  Object.entries(preset.rules || {}).forEach(([col, cfg]) => {
-    if (currentRulesMap[col]) {
-      currentRulesMap[col] = { ...cfg };
-    }
-  });
-  renderMapperList();
+presetSelect.addEventListener("change", () => {
+  if (presetSelect.value) {
+    applyPresetByName(presetSelect.value);
+  }
 });
 
 deletePresetBtn.addEventListener("click", () => {
