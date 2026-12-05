@@ -4,6 +4,14 @@
 
 ---
 
+## Live Demo
+
+**[Launch Data Bridge Live](https://data-bridge-ar80.onrender.com)**
+
+> **Note:** Hosted on Render's Free tier. If the app has been idle, the initial page load may take **40–50 seconds** while the server wakes up. Once awake, all transformations and `.xlsx` exports respond immediately.
+
+---
+
 ## Key Features
 
 * **Dynamic Multi-Column Mapping:** Upload or paste CSV/TSV files with any number of columns, filter headers in real time, rename target columns, or leave a target blank to skip it from export.
@@ -26,7 +34,7 @@
 ```text
 Data-Bridge/
 ├── Backend/
-│   ├── main.py            # FastAPI routes (/transform, /export-xlsx) & openpyxl workbook styling
+│   ├── main.py            # FastAPI routes (/transform, /export-xlsx), static hosting & openpyxl styling
 │   ├── transformer.py     # Cleaning rules, regex parsers, date/phone validation
 │   └── requirements.txt   # Python dependencies (fastapi, uvicorn, pydantic, openpyxl)
 ├── Frontend/
